@@ -8,6 +8,7 @@
   <title>Chiến Binh Volt</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="src/ui/fx/fx.css">
 </head>
 <body>
   <header class="hud hidden" id="hud">
@@ -35,8 +36,8 @@
     </dl>
 
     <div class="actions">
-      <button class="action" id="pause-btn" title="Tạm dừng (P)" aria-label="Tạm dừng">⏸</button>
-      <button class="action" id="sound-btn" title="Âm thanh (M)" aria-label="Âm thanh" aria-pressed="true">🔊</button>
+      <button class="action" id="pause-btn" title="Tạm dừng (P)" aria-label="Tạm dừng"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg></button>
+      <button class="action" id="sound-btn" title="Âm thanh (M)" aria-label="Âm thanh" aria-pressed="true"></button>
     </div>
   </header>
 
@@ -45,11 +46,11 @@
 
     <div class="touch" id="touch" aria-hidden="true">
       <div class="pad">
-        <button data-button="left">◀</button>
-        <button data-button="right">▶</button>
+        <button data-button="left" aria-label="Trái"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button data-button="right" aria-label="Phải"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
       <div class="pad pad-right">
-        <button data-command="weapon-next" class="small">⇄</button>
+        <button data-command="weapon-next" class="small" aria-label="Đổi vũ khí"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg></button>
         <button data-button="dash">Lướt</button>
         <button data-button="shoot">Bắn</button>
         <button data-button="jump" class="big">Nhảy</button>
@@ -58,7 +59,8 @@
   </main>
 
   <section class="overlay" id="overlay" role="dialog" aria-modal="true">
-    <div class="panel" id="panel"></div>
+    <div class="fx-backdrop" aria-hidden="true"></div>
+    <div class="panel fx-panel" id="panel"></div>
   </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

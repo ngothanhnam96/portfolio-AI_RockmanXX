@@ -12,6 +12,9 @@ import { STAGES } from "./core/stages.js";
 import { MAX_ENERGY, WEAPONS } from "./core/weapons.js";
 import { isMuted, isMusicOn, playMusic, setMuted, setMusic, sfx, stopMusic } from "./ui/audio.js";
 import { createInput } from "./ui/input.js";
+import { createPost } from "./ui/fx/post.js";
+import { banner, enhance } from "./ui/fx/ui.js";
+import { icon } from "./ui/icons.js";
 import { createRenderer, Particles } from "./ui/render.js";
 import { load, save } from "./ui/storage.js";
 import { initAnalytics, track } from "./ui/analytics.js";
@@ -40,7 +43,7 @@ const els = {
   touch: $("touch"),
 };
 
-const STAGE_ICONS = { ember: "🔥", frost: "❄️", storm: "⚡", core: "🌀" };
+const STAGE_ICONS = { ember: "flame", frost: "snowflake", storm: "zap", core: "cpu" };
 
 const game = new Game({ hero: load("hero", "volt") });
 /** Weapon names depend on the hero: Volt's gun and shots, Lam Phong's blade and blade techniques. */
@@ -49,6 +52,11 @@ const weaponShort = (id) => weaponInfo(game.hero, id).short;
 const weaponColor = (id) => weaponInfo(game.hero, id).color;
 const particles = new Particles();
 const renderer = createRenderer(els.canvas);
+// Bloom, colour grade, vignette and grain over the pixel art.
+// Each stage gets its own air: rising heat, cold mist, storm charge, core glow.
+const HAZE = { ember: "rgba(255,96,24,.22)", frost: "rgba(150,220,255,.18)", storm: "rgba(150,90,255,.2)", core: "rgba(60,230,200,.18)" };
+const TINT = { ember: "rgba(255,120,40,.05)", frost: "rgba(120,190,255,.06)", storm: "rgba(120,80,255,.05)", core: "rgba(40,220,200,.05)" };
+const post = createPost(els.canvas, { bloom: 0.62, blur: 6, scale: 1, threshold: 2.1, vignette: 0.6, scanlines: true });
 let best = load("best", 0);
 setMuted(load("muted", false));
 setMusic(load("music", true));
@@ -119,6 +127,7 @@ function handleEvents(events) {
         particles.burst(e.x, e.y, "#ffffff", 3, 50, { life: 0.15 });
         break;
       case "explode":
+        post.flash("#ffb02e", 110, 0.18);
         sfx.explode();
         particles.burst(e.x, e.y, "#ffb02e", 12, 110);
         particles.ring(e.x, e.y, "#ffffff", 16);
@@ -126,10 +135,12 @@ function handleEvents(events) {
       case "hurt":
         sfx.hurt();
         renderer.shake(0.15);
+        post.flash("#ff2d4a", 160, 0.32);
         break;
       case "death":
         sfx.death();
         renderer.shake(0.4);
+        post.flash("#ffffff", 260, 0.6);
         particles.burst(e.x, e.y, "#f4a52a", 18, 140, { life: 0.9 });
         particles.burst(e.x, e.y, "#5ff2ff", 12, 80, { life: 1.1 });
         particles.ring(e.x, e.y, "#ffffff", 40, 0.6);
@@ -156,6 +167,8 @@ function handleEvents(events) {
       case "boss-intro":
         sfx.warning();
         playMusic("boss");
+        post.flash("#ff2d4a", 600, 0.35);
+        banner(els.canvas.parentElement, "Cảnh báo", "Trùm xuất hiện", 2200);
         break;
       case "boss-hit":
         sfx.bossHit(e.weak);
@@ -166,6 +179,7 @@ function handleEvents(events) {
         sfx.bossDefeat();
         stopMusic();
         renderer.shake(0.6);
+        post.flash("#ffffff", 500, 0.75);
         for (let i = 0; i < 5; i += 1) {
           particles.burst(e.x + (Math.random() - 0.5) * 30, e.y + (Math.random() - 0.5) * 30, i % 2 ? "#ffffff" : theme.accent, 14, 120, { life: 0.9 + i * 0.2 });
         }
@@ -180,7 +194,7 @@ function handleEvents(events) {
         break;
       case "phase":
         renderer.shake(0.5);
-        toast("Lõi Tối Thượng nổi giận!");
+        toast("Lõi Tối Thượng nổi giận");
         break;
       case "splash":
         particles.burst(e.x, e.y - 2, e.kind === "icicle" ? "#bff0ff" : "#ff8a3d", 5, 50, { life: 0.25 });
@@ -235,8 +249,10 @@ els.weapons.addEventListener("click", (event) => {
 
 // ------------------------------------------------------------------ overlays
 
-function showPanel(html, { focus = true } = {}) {
+function showPanel(html, { focus = true, menu = false } = {}) {
   els.panel.innerHTML = html;
+  enhance(els.panel, { logo: "h1.logo", cards: ".hero-card, .stage-card", keys: ".controls" });
+  els.overlay.classList.toggle("menu-mode", menu);
   els.overlay.classList.add("open");
   if (focus) els.panel.querySelector("button:not([disabled])")?.focus();
 }
@@ -286,7 +302,7 @@ function titleScreen({ focus = true } = {}) {
     </div>
     ${CONTROLS}
     <p class="muted">Kỷ lục: ${best.toLocaleString("vi-VN")}</p>
-  `, { focus });
+  `, { focus, menu: true });
 }
 
 function selectScreen({ focus = true } = {}) {
@@ -294,10 +310,10 @@ function selectScreen({ focus = true } = {}) {
     const boss = BOSS_TYPES[stage.boss];
     const done = game.defeated.includes(stage.id);
     const locked = !game.canSelect(stage.id);
-    const status = locked ? "🔒 Hạ 3 trùm để mở" : done ? "✓ Đã hạ" : stage.final ? "Trận cuối" : "Sẵn sàng";
+    const status = locked ? `${icon("lock", 14)} Hạ 3 trùm để mở` : done ? `${icon("check", 14)} Đã hạ` : stage.final ? "Trận cuối" : "Sẵn sàng";
     return `
       <button class="stage-card theme-${stage.theme}${done ? " done" : ""}" data-stage="${stage.id}" ${locked ? "disabled" : ""}>
-        <span class="icon" aria-hidden="true">${STAGE_ICONS[stage.id]}</span>
+        <span class="icon" aria-hidden="true">${icon(STAGE_ICONS[stage.id], 28)}</span>
         <span class="stage-name">${stage.name}</span>
         <span class="boss-name">${boss.name}</span>
         <span class="status">${status}</span>
@@ -309,7 +325,7 @@ function selectScreen({ focus = true } = {}) {
     <div class="stage-grid">${cards}</div>
     <p class="muted">Mạng: ×${game.lives} · Điểm: ${game.score.toLocaleString("vi-VN")}</p>
     <div class="buttons"><button data-action="title" class="ghost">Màn hình chính</button></div>
-  `, { focus });
+  `, { focus, menu: true });
 }
 
 function pauseScreen() {
@@ -329,7 +345,7 @@ function clearScreen() {
   const blade = game.heroSpec.primary === "blade";
   showPanel(`
     <p class="eyebrow">Hạ gục trùm</p>
-    <h2>Màn hoàn thành!</h2>
+    <h2>Màn hoàn thành</h2>
     ${weapon ? `<p class="reward" style="--wc:${weapon.color}">${blade ? "Lĩnh ngộ kiếm mới" : "Nhận vũ khí"}: <strong>${weapon.name}</strong></p>
       <p class="muted">Nhấn <kbd>Q</kbd>/<kbd>E</kbd> để đổi ${blade ? "kiếm" : "vũ khí"}. Mỗi trùm sợ vũ khí của một trùm khác.</p>` : ""}
     <p>Thời gian: ${formatTime(info.time)} · Điểm: ${game.score.toLocaleString("vi-VN")}</p>
@@ -434,6 +450,10 @@ function onStateChange(state, previous) {
     recordScore();
     track("volt/game-over");
     gameOverScreen();
+  } else if (state === "ready" && previous === "select" && game.stage) {
+    hidePanel();
+    post.set({ haze: HAZE[game.stage.theme] ?? null, tint: TINT[game.stage.theme] ?? null });
+    banner(els.canvas.parentElement, game.stage.name, game.stage.final ? "Trận cuối" : "Sẵn sàng", 2200);
   } else if (state === "ready" && previous === "dying") {
     playMusic(game.stage.theme);
   } else if (previous === "paused") {
@@ -461,7 +481,7 @@ function togglePause() {
 function toggleSound() {
   setMuted(!isMuted());
   save("muted", isMuted());
-  els.soundBtn.textContent = isMuted() ? "🔇" : "🔊";
+  els.soundBtn.innerHTML = icon(isMuted() ? "mute" : "volume");
   els.soundBtn.setAttribute("aria-pressed", String(!isMuted()));
 }
 
@@ -474,7 +494,7 @@ els.soundBtn.addEventListener("click", (event) => {
   toggleSound();
   event.currentTarget.blur();
 });
-els.soundBtn.textContent = isMuted() ? "🔇" : "🔊";
+els.soundBtn.innerHTML = icon(isMuted() ? "mute" : "volume");
 
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && game.state === "playing") togglePause();
@@ -527,6 +547,7 @@ function frame(now) {
   }
   try {
     renderer.draw(game, particles, time);
+    post.frame();
     updateHud();
   } finally {
     requestAnimationFrame(frame); // one bad frame must never freeze the game

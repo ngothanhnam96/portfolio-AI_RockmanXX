@@ -11,6 +11,7 @@
   --accent-2: #5ff2ff;
   --danger: #ff4d6d;
   --hud-h: 48px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
 }
 
@@ -50,7 +51,7 @@ kbd {
   border-bottom-width: 2px;
   border-radius: 4px;
   background: var(--surface-2);
-  font: 600 0.8em/1.6 ui-monospace, Consolas, monospace;
+  font: 500 0.8em/1.6 ui-monospace, Consolas, monospace;
   text-align: center;
 }
 
@@ -61,7 +62,7 @@ kbd {
   height: var(--hud-h);
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   padding: 0 12px;
   background: rgba(10, 12, 22, 0.9);
   border-bottom: 1px solid var(--line);
@@ -74,15 +75,14 @@ kbd {
 .meter, .boss { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px; }
 
 .meter-label {
-  font: 700 11px/1 ui-monospace, Consolas, monospace;
-  letter-spacing: 0.04em;
+  font: 500 11px/1 ui-monospace, Consolas, monospace;
   color: var(--text-2);
   white-space: nowrap;
 }
 
 .track {
-  height: 9px;
-  min-width: 90px;
+  height: 8px;
+  min-width: 88px;
   background: #05060b;
   border: 1px solid var(--line);
   border-radius: 2px;
@@ -111,33 +111,38 @@ kbd {
   border-radius: 6px;
   border: 1px solid var(--line);
   background: var(--surface);
-  font: 800 12px/1 ui-monospace, Consolas, monospace;
+  font: 600 12px/1 ui-monospace, Consolas, monospace;
   color: var(--wc);
 }
 
-.weapon.active { background: var(--wc); color: #0b0d16; border-color: transparent; box-shadow: 0 0 0 2px #fff; }
+.weapon.active { background: var(--wc); color: #0b0d16; border-color: transparent; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35); }
 
 .boss { flex: 1; max-width: 260px; margin-left: auto; }
 .boss .track { min-width: 120px; }
 
-.stats { display: flex; gap: 14px; margin: 0 0 0 auto; }
+.stats { display: flex; gap: 16px; margin: 0 0 0 auto; }
 .boss:not([hidden]) + .stats { margin-left: 0; }
 .stats div { text-align: right; }
-.stats dt { font-size: 10px; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.06em; }
-.stats dd { margin: 0; font: 700 15px/1.2 ui-monospace, Consolas, monospace; }
+.stats dt { font-size: 11px; color: var(--text-2); }
+.stats dd { margin: 0; font: 600 15px/1.2 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
 
-.actions { display: flex; gap: 6px; }
+.actions { display: flex; gap: 8px; }
 
 .action {
-  width: 34px;
-  height: 34px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   border-radius: 8px;
   border: 1px solid var(--line);
   background: var(--surface);
-  font-size: 15px;
+  color: var(--text-2);
+  transition: border-color 0.12s var(--ease), color 0.12s var(--ease);
 }
 
-.action:hover, .weapon:hover { border-color: var(--accent-2); }
+.action:hover, .weapon:hover { border-color: #4a5480; color: var(--text); }
+.action:focus-visible, .weapon:focus-visible, .hero-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ------------------------------------------------------------------ stage */
 
@@ -170,27 +175,30 @@ body.touch-ui .touch {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
   pointer-events: none;
   touch-action: none;
 }
 
-.pad { display: flex; gap: 10px; pointer-events: auto; align-items: flex-end; }
+.pad { display: flex; gap: 12px; pointer-events: auto; align-items: flex-end; }
 
 .pad button {
   width: 64px;
   height: 64px;
   border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
   border: 2px solid rgba(255, 255, 255, 0.35);
-  background: rgba(20, 24, 41, 0.55);
-  font-weight: 700;
+  background: rgba(20, 24, 41, 0.7);
+  font-weight: 600;
   font-size: 14px;
   touch-action: none;
-  backdrop-filter: blur(2px);
 }
+.pad button svg { pointer-events: none; }
 
 .pad button.big { width: 76px; height: 76px; border-color: rgba(244, 165, 42, 0.8); }
-.pad button.small { width: 44px; height: 44px; font-size: 18px; }
+.pad button.small { width: 44px; height: 44px; }
 .pad button.pressed { background: rgba(244, 165, 42, 0.55); border-color: #fff; }
 
 /* ------------------------------------------------------------------ overlay */
@@ -202,7 +210,6 @@ body.touch-ui .touch {
   place-items: center;
   padding: 16px;
   background: rgba(5, 6, 12, 0.72);
-  backdrop-filter: blur(3px);
   z-index: 10;
 }
 
@@ -213,28 +220,26 @@ body.touch-ui .touch {
   max-height: calc(100vh - 32px);
   overflow-y: auto;
   padding: 24px;
-  border-radius: 14px;
+  border-radius: 16px;
   border: 1px solid var(--line);
-  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  background: var(--surface);
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
   text-align: center;
   user-select: text;
 }
 
-.panel h2 { margin: 0 0 14px; font-size: 24px; }
+.panel h2 { margin: 0 0 16px; font-size: 24px; font-weight: 600; }
 .panel p { margin: 10px 0; line-height: 1.5; }
 
 .eyebrow {
-  margin: 0 0 6px !important;
-  font: 700 11px/1 ui-monospace, Consolas, monospace;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent-2);
+  margin: 0 0 8px !important;
+  font: 500 13px/1.2 "Segoe UI", system-ui, sans-serif;
+  color: var(--text-2);
 }
 
 .logo {
   margin: 0 0 8px;
-  font: 900 clamp(30px, 7vw, 46px)/1 ui-monospace, Consolas, monospace;
+  font: 600 clamp(30px, 7vw, 46px)/1 ui-monospace, Consolas, monospace;
   letter-spacing: 0.04em;
   text-shadow: 3px 3px 0 #000;
 }
@@ -243,36 +248,36 @@ body.touch-ui .touch {
 .lead { color: var(--text-2); }
 .muted { color: var(--text-2); font-size: 13px; }
 
-.buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 18px 0 8px; }
+.buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 20px 0 8px; }
 
 .buttons button {
   min-width: 150px;
-  padding: 11px 18px;
+  padding: 12px 20px;
   border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--surface);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .buttons button.primary { background: var(--accent); border-color: var(--accent); color: #1b1203; }
 .buttons button.ghost { background: transparent; }
-.buttons button:hover, .buttons button:focus-visible, .stage-card:focus-visible, .stage-card:hover:not(:disabled) {
-  outline: 2px solid var(--accent-2);
+.buttons button:focus-visible, .stage-card:focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-.controls { margin: 14px auto 4px; border-collapse: collapse; font-size: 13px; text-align: left; }
-.controls td { padding: 3px 8px; color: var(--text-2); }
+.controls { margin: 16px auto 4px; border-collapse: collapse; font-size: 13px; text-align: left; }
+.controls td { padding: 4px 8px; color: var(--text-2); }
 .controls td:first-child { white-space: nowrap; text-align: right; color: var(--text); }
 
-.hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 14px; }
+.hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 4px 0 16px; }
 .hero-card {
   display: grid;
   grid-template-columns: auto 1fr;
   grid-template-areas: "face name" "face role" "blurb blurb";
   align-items: center;
-  gap: 2px 10px;
-  padding: 10px 12px;
+  gap: 2px 12px;
+  padding: 12px;
   border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--surface);
@@ -280,11 +285,11 @@ body.touch-ui .touch {
   text-align: left;
   cursor: pointer;
 }
-.hero-card:hover, .hero-card:focus-visible { border-color: var(--hc); outline: none; }
-.hero-card.chosen { border-color: var(--hc); box-shadow: inset 0 0 0 1px var(--hc), 0 0 16px -6px var(--hc); background: var(--surface-2); }
-.hero-card .hero-name { grid-area: name; font-weight: 800; }
-.hero-card .hero-role { grid-area: role; font: 700 11px/1.2 ui-monospace, Consolas, monospace; color: var(--hc); }
-.hero-card .hero-blurb { grid-area: blurb; margin-top: 6px; font-size: 12px; line-height: 1.35; color: var(--text-2); }
+.hero-card:hover { border-color: var(--hc); }
+.hero-card.chosen { border-color: var(--hc); box-shadow: inset 0 0 0 1px var(--hc); background: var(--surface-2); }
+.hero-card .hero-name { grid-area: name; font-weight: 600; }
+.hero-card .hero-role { grid-area: role; font: 500 11px/1.2 ui-monospace, Consolas, monospace; color: var(--hc); }
+.hero-card .hero-blurb { grid-area: blurb; margin-top: 8px; font-size: 12px; line-height: 1.35; color: var(--text-2); }
 /* tiny helmet drawn in CSS: armour, visor band, Lam Phong also gets a scarf */
 .hero-face { grid-area: face; position: relative; width: 30px; height: 30px; border-radius: 8px 8px 6px 6px; background: var(--face, #f4a52a); box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.25); }
 .hero-face::before { content: ""; position: absolute; left: 7px; right: -2px; top: 11px; height: 7px; border-radius: 2px; background: #120f1a; box-shadow: inset 2px 2px 0 -1px var(--visor, #5ff2ff), inset 0 0 0 2px #120f1a, inset 20px 0 0 -1px var(--visor, #5ff2ff); }
@@ -292,24 +297,24 @@ body.touch-ui .touch {
 .hero-lam .hero-face::after { content: ""; position: absolute; left: -9px; top: 20px; width: 14px; height: 4px; border-radius: 2px; background: #f4f1ea; transform: rotate(-12deg); }
 @media (max-width: 420px) { .hero-grid { grid-template-columns: 1fr; } }
 
-.stage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
 .stage-card {
   position: relative;
   display: grid;
-  gap: 3px;
+  gap: 4px;
   justify-items: center;
-  padding: 14px 10px;
+  padding: 16px 12px;
   border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--card, var(--surface));
   text-align: center;
 }
 
-.stage-card .icon { font-size: 30px; line-height: 1.1; }
-.stage-card .stage-name { font-weight: 800; }
+.stage-card .icon { display: grid; place-items: center; height: 32px; margin-bottom: 4px; color: var(--text); }
+.stage-card .stage-name { font-weight: 600; }
 .stage-card .boss-name { font-size: 13px; color: var(--text-2); }
-.stage-card .status { margin-top: 4px; font: 700 11px/1 ui-monospace, Consolas, monospace; color: var(--accent-2); }
+.stage-card .status { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font: 500 12px/1 "Segoe UI", system-ui, sans-serif; color: var(--text-2); }
 .stage-card.done { opacity: 0.75; }
 .stage-card.done .status { color: #7ee787; }
 .stage-card:disabled { cursor: not-allowed; filter: grayscale(0.8); opacity: 0.6; }
@@ -326,7 +331,7 @@ body.touch-ui .touch {
   left: 50%;
   bottom: 24px;
   transform: translateX(-50%);
-  padding: 8px 14px;
+  padding: 8px 16px;
   border-radius: 999px;
   background: rgba(10, 12, 22, 0.92);
   border: 1px solid var(--line);
@@ -370,3 +375,21 @@ body.touch-ui .touch {
   .fill { transition: none; }
   .fill.hp.low { animation: none; }
 }
+
+
+/* ------------------------------------------------------------- modern finish
+   Shared fx kit (src/ui/fx): bloom + grade over the canvas, a still floor grid
+   behind menus, a solid pixel-shadow logo and quiet panels and buttons. */
+
+:root { --fx-a: #f4a52a; --fx-ink: #070912; --fx-surface: var(--surface); --fx-text: var(--text); --fx-muted: var(--text-2); --fx-ease: var(--ease); }
+.stage .fx-bloom, .stage .fx-grade, .stage .fx-flash { border-radius: 4px; }
+.overlay .fx-backdrop { display: none; }
+.overlay.menu-mode { background: none; backdrop-filter: none; }
+.overlay.menu-mode .fx-backdrop { display: block; }
+.overlay .panel { position: relative; z-index: 1; }
+.overlay.menu-mode .panel { width: min(680px, 100%); padding: 32px 32px 24px; border-radius: 16px; }
+.panel .logo.fx-logo { font-size: clamp(34px, 6.2vw, 58px); margin: 8px 0 12px; }
+.panel .buttons .fx-btn { min-width: 200px; }
+.hero-card.fx-card:hover:not(:disabled) { border-color: var(--hc); }
+.stage-card.fx-card { min-height: 132px; }
+#screen { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 90px rgba(0, 0, 0, 0.75); }

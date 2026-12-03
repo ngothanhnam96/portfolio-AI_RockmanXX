@@ -81,3 +81,22 @@ copy of any specific game. Licensed under MIT.
 Optional, anonymous play counts via [GoatCounter](https://www.goatcounter.com): no cookies and no
 personal data. It is off until you set `GOATCOUNTER_CODE` in `src/ui/analytics.js`. Events are
 sent when a game starts and when it ends; see the `track(...)` calls in `src/main.js`.
+
+
+## Visual finish
+
+The game uses a shared visual kit in `src/ui/fx/`, with no dependencies:
+
+- **`post.js`:** post-processing over the game canvas.
+  - Bloom: only real lights glow, using an exposure and threshold setting.
+  - A soft light spill around bright things.
+  - Colour grade, vignette and film grain.
+  - Screen flashes for big moments.
+  - It runs on the GPU through CSS filters, at the cost of one small `drawImage` per frame. On slow machines it updates the glow every other frame.
+- **`fx.css` and `ui.js`:** the menu skin, kept quiet so the pixel art carries the colour.
+  - A still perspective floor grid behind the menus.
+  - A solid wordmark with a pixel offset shadow.
+  - Solid panels, one amber call-to-action with a hard ledge, flat keycaps and line icons (`src/ui/icons.js`).
+  - Stage title banners that wipe in once.
+  - With `prefers-reduced-motion`, panels and banners appear without motion.
+Each stage has its own air: rising heat, cold mist, storm charge or core glow. Hits, boss warnings and boss kills flash the screen.
