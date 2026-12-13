@@ -173,7 +173,10 @@ function handleEvents(events) {
       case "boss-hit":
         sfx.bossHit(e.weak);
         particles.burst(e.x, e.y, e.weak ? "#ffe27a" : "#ffffff", e.weak ? 10 : 5, 90, { life: 0.25 });
-        if (e.weak) renderer.shake(0.1);
+        if (e.weak) {
+          renderer.shake(0.1);
+          renderer.hitStop(0.06);
+        }
         break;
       case "boss-defeat":
         sfx.bossDefeat();
@@ -184,6 +187,7 @@ function handleEvents(events) {
           particles.burst(e.x + (Math.random() - 0.5) * 30, e.y + (Math.random() - 0.5) * 30, i % 2 ? "#ffffff" : theme.accent, 14, 120, { life: 0.9 + i * 0.2 });
         }
         particles.ring(e.x, e.y, "#ffffff", 60, 1);
+        renderer.defeat(e.x, e.y, theme.accent);
         break;
       case "quake":
         sfx.quake();
@@ -531,7 +535,8 @@ renderer.resize();
 let last = performance.now();
 let acc = 0;
 function frame(now) {
-  acc += Math.min(0.1, (now - last) / 1000);
+  const elapsed = Math.min(0.1, (now - last) / 1000);
+  acc += elapsed * renderer.timeScale(elapsed);
   last = now;
   while (acc >= DT) {
     game.update(input.snapshot(), DT);

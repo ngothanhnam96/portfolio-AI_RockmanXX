@@ -59,6 +59,9 @@ export function createRenderer(canvas) {
   let camX = 0;
   let shake = 0;
   let pal = HERO; // palette of the hero being played (for the 1-up icon)
+  let breakup = null; // the boss coming apart: where, what colour, how long ago
+  let hold = 0; // seconds of real time the battle stands still after a heavy hit
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function resize() {
     // Size from the layout viewport, not the parent: the parent grows with the canvas itself.
@@ -741,15 +744,73 @@ export function createRenderer(canvas) {
     }
     for (const d of game.drops) drawPickup(d.kind, d.x + d.w / 2, d.y + d.h, time, d.life < 1.5);
     for (const e of game.enemies) drawEnemy(e, theme, time);
-    if (game.boss) drawBoss(game.boss, time);
+    if (game.state !== "boss-dying") breakup = null;
+    if (breakup) drawRays(particles);
+    // A dying boss stays on screen, flickering white, until the blasts have taken it apart.
+    if (game.boss && breakup && breakup.t < 1.5) drawBoss({ ...game.boss, hp: 1, flash: Math.floor(breakup.t * 14) % 2 }, time);
+    else if (game.boss) drawBoss(game.boss, time);
     drawHero(game.player, game, time);
     for (const b of game.bullets) drawPlayerBullet(b, time);
     for (const b of game.enemyBullets) drawEnemyBullet(b, game, time);
     drawParticles(particles);
     scenery.lights(game, STAGE_LIGHT[themeId], camX, time);
+    if (breakup && breakup.t > 0.45) drawStamp("HẠ GỤC", breakup.t - 0.45);
 
     if (game.state === "ready" && Math.floor(time * 4) % 2 === 0) banner("SẴN SÀNG");
     if (game.state === "boss-intro") banner(game.boss.name.toUpperCase());
+  }
+
+  /** Light bursting out of the wreck, with a string of small blasts around it. */
+  function drawRays(particles) {
+    const now = performance.now();
+    const dt = Math.min(0.1, (now - breakup.last) / 1000);
+    breakup.last = now;
+    breakup.t += dt;
+    const { x, y, t, color } = breakup;
+    if (t < 1.6 && Math.floor(t * 7) !== Math.floor((t - dt) * 7)) {
+      const bx = x + (Math.random() - 0.5) * 34;
+      const by = y + (Math.random() - 0.5) * 34;
+      particles.burst(bx, by, Math.random() < 0.5 ? "#ffffff" : color, 9, 80, { life: 0.35 });
+      particles.ring(bx, by, color, 14, 0.3);
+    }
+    const reach = 40 + t * 150;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = Math.max(0, Math.min(1, t * 5) * (1 - t / 2.4)) * 0.55;
+    ctx.translate(x - camX, y);
+    ctx.rotate(t * 0.7);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, reach);
+    g.addColorStop(0, "#ffffff");
+    g.addColorStop(0.45, color);
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    for (let i = 0; i < 10; i += 1) {
+      const a = (i / 10) * Math.PI * 2;
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, reach, a, a + (i % 2 ? 0.09 : 0.2));
+      ctx.closePath();
+    }
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawStamp(text, age) {
+    const punch = 1 + Math.max(0, 0.16 - age) * 5;
+    ctx.save();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.translate(VIEW_W / 2, 46);
+    ctx.scale(punch, punch);
+    ctx.font = "900 26px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "#140a18";
+    ctx.strokeText(text, 0, 0);
+    ctx.fillStyle = "#ffd23f";
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
   }
 
   function banner(text) {
@@ -768,6 +829,20 @@ export function createRenderer(canvas) {
     draw,
     shake(seconds = 0.25) {
       shake = Math.max(shake, seconds);
+    },
+    defeat(x, y, color) {
+      if (!calm()) breakup = { x, y, color, t: 0, last: performance.now() };
+    },
+    hitStop(seconds) {
+      if (!calm()) hold = Math.max(hold, seconds);
+    },
+    /** How fast the battle clock should run for a real frame of `dt` seconds. */
+    timeScale(dt) {
+      if (hold > 0) {
+        hold -= dt;
+        return 0;
+      }
+      return breakup && breakup.t < 1 ? 0.4 : 1;
     },
     get scale() {
       return scale;

@@ -131,3 +131,7 @@ something about 26 % of the time (seeded RNG).
 ## Stage scenery and light
 
 `src/ui/scenery.js` paints each stage as a place with distant, middle and near parallax layers: a volcano and pouring foundry, aurora over snow peaks and pines, a storm city with pylons and rain, and a turning reactor in the core. Buried ground is shaded so the walkable edge stands out, bodies cast contact shadows, and an additive pass lights hazards, shots, the hero and the boss. The backdrops stay darker and lower in contrast than the actors. Reduced motion holds the scenery still.
+
+## The boss falls
+
+A defeated boss stays on screen flickering while blasts walk across it and light bursts out, the battle clock drops to 40% for a second and `HẠ GỤC` is stamped over the arena. A hit on a boss weakness freezes the clock for 60 ms. Reduced motion skips the rays, the slow motion and the freeze.
