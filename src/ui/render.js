@@ -53,7 +53,7 @@ export class Particles {
 // ------------------------------------------------------------------ renderer
 
 export function createRenderer(canvas) {
-  const ctx = canvas.getContext("2d");
+  let ctx = canvas.getContext("2d");
   const scenery = createScenery(ctx);
   let scale = 1;
   let camX = 0;
@@ -824,9 +824,19 @@ export function createRenderer(canvas) {
     ctx.fillText(text, VIEW_W / 2, VIEW_H / 2 + 1);
   }
 
+  /** Draw the hero sprite onto another canvas, for the result cards. */
+  function portrait(target, { hero, weapon, x, y, time, running = false }) {
+    const keep = [ctx, camX];
+    ctx = target;
+    camX = 0;
+    drawHero({ alive: true, invulnT: 0, hurtT: 0, hero, facing: 1, x, y, w: 12, h: 22, vx: running ? 60 : 0, onGround: true, dashing: false, dashJump: false, wallDir: 0, chargeLevel: 0, shootT: running ? 0 : 1 }, { bullets: [], weapon }, time);
+    [ctx, camX] = keep;
+  }
+
   return {
     resize,
     draw,
+    portrait,
     shake(seconds = 0.25) {
       shake = Math.max(shake, seconds);
     },

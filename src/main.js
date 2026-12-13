@@ -16,6 +16,7 @@ import { createPost } from "./ui/fx/post.js";
 import { banner, enhance } from "./ui/fx/ui.js";
 import { icon } from "./ui/icons.js";
 import { createRenderer, Particles } from "./ui/render.js";
+import { settle } from "./ui/result.js";
 import { load, save } from "./ui/storage.js";
 import { initAnalytics, track } from "./ui/analytics.js";
 import { THEMES } from "./ui/themes.js";
@@ -348,35 +349,50 @@ function clearScreen() {
   const weapon = info.weapon ? weaponInfo(game.hero, info.weapon) : null;
   const blade = game.heroSpec.primary === "blade";
   showPanel(`
+    <canvas class="cast" aria-hidden="true"></canvas>
     <p class="eyebrow">Hạ gục trùm</p>
     <h2>Màn hoàn thành</h2>
     ${weapon ? `<p class="reward" style="--wc:${weapon.color}">${blade ? "Lĩnh ngộ kiếm mới" : "Nhận vũ khí"}: <strong>${weapon.name}</strong></p>
       <p class="muted">Nhấn <kbd>Q</kbd>/<kbd>E</kbd> để đổi ${blade ? "kiếm" : "vũ khí"}. Mỗi trùm sợ vũ khí của một trùm khác.</p>` : ""}
-    <p>Thời gian: ${formatTime(info.time)} · Điểm: ${game.score.toLocaleString("vi-VN")}</p>
+    <dl class="tally">
+      <div style="--i:0"><dt>Thời gian</dt><dd>${formatTime(info.time)}</dd></div>
+      <div style="--i:1"><dt>Điểm</dt><dd data-count="${game.score}">${game.score.toLocaleString("vi-VN")}</dd></div>
+    </dl>
     <div class="buttons"><button class="primary" data-action="select">Tiếp tục</button></div>
   `);
+  settle(els.panel, renderer, { mood: "won", hero: game.hero, weapon: info.weapon ?? "buster", color: weapon?.color ?? "#ffd23f" });
 }
 
 function victoryScreen() {
   showPanel(`
+    <canvas class="cast" aria-hidden="true"></canvas>
     <p class="eyebrow">Pháo Đài Lõi đã sụp đổ</p>
     <h1 class="logo">CHIẾN <span>THẮNG</span></h1>
     <p class="lead">Lõi Tối Thượng tan thành tia lửa. Thành phố lại sáng đèn.</p>
-    <p>Điểm: <strong>${game.score.toLocaleString("vi-VN")}</strong> · Kỷ lục: ${best.toLocaleString("vi-VN")}</p>
+    <dl class="tally">
+      <div style="--i:0"><dt>Điểm</dt><dd data-count="${game.score}">${game.score.toLocaleString("vi-VN")}</dd></div>
+      <div style="--i:1"><dt>Kỷ lục</dt><dd data-count="${best}">${best.toLocaleString("vi-VN")}</dd></div>
+    </dl>
     <div class="buttons"><button class="primary" data-action="new">Chơi lại từ đầu</button></div>
   `);
+  settle(els.panel, renderer, { mood: "won", hero: game.hero, weapon: game.weapon, color: "#4fd1c5" });
 }
 
 function gameOverScreen() {
   showPanel(`
+    <canvas class="cast" aria-hidden="true"></canvas>
     <h2>Hết mạng</h2>
-    <p>Điểm: ${game.score.toLocaleString("vi-VN")} · Kỷ lục: ${best.toLocaleString("vi-VN")}</p>
+    <dl class="tally">
+      <div style="--i:0"><dt>Điểm</dt><dd data-count="${game.score}">${game.score.toLocaleString("vi-VN")}</dd></div>
+      <div style="--i:1"><dt>Kỷ lục</dt><dd>${best.toLocaleString("vi-VN")}</dd></div>
+    </dl>
     <p class="muted">Các trùm đã hạ vẫn được giữ.</p>
     <div class="buttons">
       <button class="primary" data-action="retry">Thử lại</button>
       <button data-action="title">Màn hình chính</button>
     </div>
   `);
+  settle(els.panel, renderer, { mood: "lost", hero: game.hero, weapon: game.weapon, color: "#ff4d6d" });
 }
 
 els.panel.addEventListener("click", (event) => {

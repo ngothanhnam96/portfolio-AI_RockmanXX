@@ -135,3 +135,7 @@ something about 26 % of the time (seeded RNG).
 ## The boss falls
 
 A defeated boss stays on screen flickering while blasts walk across it and light bursts out, the battle clock drops to 40% for a second and `HẠ GỤC` is stamped over the arena. A hit on a boss weakness freezes the clock for 60 ms. Reduced motion skips the rays, the slow motion and the freeze.
+
+## Result cards
+
+`src/ui/result.js` poses the chosen hero on a dais at the top of each card, drawn with the same sprite code as in play: hopping under turning rays after a win, grey and slumped after the last life. Score and time arrive row by row with the numbers counting up, and a new weapon stamps in. Reduced motion shows the finished card.
