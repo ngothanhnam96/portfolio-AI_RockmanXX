@@ -127,3 +127,7 @@ something about 26 % of the time (seeded RNG).
 | Spawn camping / enemy flood | One live enemy per spawn point. It re-arms only after scrolling well out of view |
 | ES modules blocked on `file://` | `npm start` serves over http. Pages serves over https |
 | IP: the genre's classics are trademarked | Original name, hero, bosses, levels, art and music. No franchise names in the game |
+
+## Stage scenery and light
+
+`src/ui/scenery.js` paints each stage as a place with distant, middle and near parallax layers: a volcano and pouring foundry, aurora over snow peaks and pines, a storm city with pylons and rain, and a turning reactor in the core. Buried ground is shaded so the walkable edge stands out, bodies cast contact shadows, and an additive pass lights hazards, shots, the hero and the boss. The backdrops stay darker and lower in contrast than the actors. Reduced motion holds the scenery still.

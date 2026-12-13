@@ -6,7 +6,11 @@
 import { ROWS, TILE, VIEW_H, VIEW_W } from "../core/constants.js";
 import { T_DOOR, T_HAZARD, T_ONEWAY, T_SOLID } from "../core/level.js";
 import { WEAPONS } from "../core/weapons.js";
+import { createScenery } from "./scenery.js";
 import { HERO, LAM, THEMES } from "./themes.js";
+
+/** The colour each stage's hazards and bosses cast. */
+const STAGE_LIGHT = { ember: "255,110,30", frost: "150,220,255", storm: "180,120,255", core: "255,77,109" };
 
 // ------------------------------------------------------------------ particles
 
@@ -50,6 +54,7 @@ export class Particles {
 
 export function createRenderer(canvas) {
   const ctx = canvas.getContext("2d");
+  const scenery = createScenery(ctx);
   let scale = 1;
   let camX = 0;
   let shake = 0;
@@ -93,106 +98,6 @@ export function createRenderer(canvas) {
       const x = facing >= 0 ? ox + lx : ox + width - lx - w;
       rect(x, oy + ly, w, h, color);
     };
-  }
-
-  // ---------------------------------------------------------------- background
-
-  function drawBackground(theme, id, time) {
-    const g = ctx.createLinearGradient(0, 0, 0, VIEW_H);
-    g.addColorStop(0, theme.sky[0]);
-    g.addColorStop(0.6, theme.sky[1]);
-    g.addColorStop(1, theme.sky[2]);
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-
-    const far = camX * 0.2;
-    const mid = camX * 0.45;
-    ctx.fillStyle = theme.far;
-    if (id === "ember") {
-      for (let i = -1; i < 8; i += 1) {
-        const x = i * 64 - (far % 64);
-        ctx.fillRect(Math.round(x + 10), 70, 12, 122);
-        ctx.fillRect(Math.round(x + 34), 96, 18, 96);
-        ctx.fillRect(Math.round(x), 130, 64, 62);
-      }
-      ctx.fillStyle = theme.mid;
-      for (let i = -1; i < 5; i += 1) {
-        const x = Math.round(i * 110 - (mid % 110));
-        ctx.fillRect(x, 120, 80, 10);
-        ctx.fillRect(x + 70, 120, 10, 72);
-      }
-      for (let i = 0; i < 14; i += 1) {
-        const x = (i * 53 + time * 6) % VIEW_W;
-        const y = VIEW_H - ((time * (14 + (i % 5) * 6) + i * 37) % VIEW_H);
-        ctx.fillStyle = i % 2 ? theme.accent : theme.particle;
-        ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
-      }
-    } else if (id === "frost") {
-      for (let i = -1; i < 6; i += 1) {
-        const x = i * 90 - (far % 90);
-        ctx.beginPath();
-        ctx.moveTo(x, 150);
-        ctx.lineTo(x + 45, 60 + (i % 2) * 20);
-        ctx.lineTo(x + 90, 150);
-        ctx.fill();
-      }
-      ctx.fillStyle = theme.mid;
-      for (let i = -1; i < 12; i += 1) {
-        const x = i * 34 - (mid % 34);
-        ctx.beginPath();
-        ctx.moveTo(x, 170);
-        ctx.lineTo(x + 10, 128);
-        ctx.lineTo(x + 20, 170);
-        ctx.fill();
-      }
-      ctx.fillStyle = "#ffffff";
-      for (let i = 0; i < 26; i += 1) {
-        const x = (i * 47 + Math.sin(time + i) * 8 - camX * 0.6) % VIEW_W;
-        const y = (time * (12 + (i % 4) * 5) + i * 29) % VIEW_H;
-        ctx.fillRect(Math.round((x + VIEW_W) % VIEW_W), Math.round(y), 1, 1);
-      }
-    } else if (id === "storm") {
-      for (let i = -1; i < 6; i += 1) {
-        const x = Math.round(i * 80 - (far % 80));
-        ctx.fillRect(x + 20, 50, 16, 142);
-        ctx.fillRect(x + 14, 46, 28, 6);
-      }
-      ctx.fillStyle = theme.mid;
-      for (let i = -1; i < 5; i += 1) {
-        const x = Math.round(i * 120 - (mid % 120));
-        ctx.beginPath();
-        ctx.ellipse(x + 40, 40, 60, 14, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      if (Math.sin(time * 0.7) > 0.985) {
-        ctx.fillStyle = "rgba(255,255,255,0.18)";
-        ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-      }
-    } else {
-      ctx.strokeStyle = theme.far;
-      ctx.lineWidth = 1;
-      for (let i = -1; i < 12; i += 1) {
-        const x = Math.round(i * 32 - (far % 32)) + 0.5;
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, VIEW_H);
-        ctx.stroke();
-      }
-      for (let y = 8; y < VIEW_H; y += 32) {
-        ctx.beginPath();
-        ctx.moveTo(0, y + 0.5);
-        ctx.lineTo(VIEW_W, y + 0.5);
-        ctx.stroke();
-      }
-      ctx.fillStyle = theme.mid;
-      for (let i = -1; i < 6; i += 1) {
-        const x = Math.round(i * 70 - (mid % 70));
-        ctx.fillRect(x, 40, 22, 152);
-        ctx.fillStyle = theme.light;
-        ctx.fillRect(x + 9, 50 + ((time * 40 + i * 30) % 120), 4, 4);
-        ctx.fillStyle = theme.mid;
-      }
-    }
   }
 
   // ---------------------------------------------------------------- tiles
@@ -824,8 +729,12 @@ export function createRenderer(canvas) {
     camX = Math.round(game.camX);
     pal = game.player?.hero === "lam" ? LAM : HERO;
 
-    drawBackground(theme, themeId, time);
+    scenery.backdrop(theme, themeId, camX, time);
     drawTiles(game.level, theme, themeId, time);
+    scenery.depth(game.level, camX);
+    if (game.player?.alive) scenery.shadow(game.level, game.player, camX);
+    for (const e of game.enemies) scenery.shadow(game.level, e, camX);
+    if (game.boss?.hp > 0) scenery.shadow(game.level, game.boss, camX);
     game.level.checkpoints.forEach((cp, i) => drawCheckpoint(cp, i <= game.checkpoint, theme, time));
     for (const p of game.level.pickups) {
       if (!game.collected.has(p.id)) drawPickup(p.kind, p.x, p.y, time);
@@ -837,6 +746,7 @@ export function createRenderer(canvas) {
     for (const b of game.bullets) drawPlayerBullet(b, time);
     for (const b of game.enemyBullets) drawEnemyBullet(b, game, time);
     drawParticles(particles);
+    scenery.lights(game, STAGE_LIGHT[themeId], camX, time);
 
     if (game.state === "ready" && Math.floor(time * 4) % 2 === 0) banner("SẴN SÀNG");
     if (game.state === "boss-intro") banner(game.boss.name.toUpperCase());

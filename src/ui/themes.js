@@ -15,7 +15,7 @@ export const THEMES = Object.freeze({
     particle: "#ff9a3c",
   },
   frost: {
-    sky: ["#0a1430", "#24508c", "#7fb2e0"],
+    sky: ["#081028", "#173a6e", "#3f6b9e"],
     far: "#b9d6f2",
     mid: "#6c97c4",
     base: "#4f7fb3",

@@ -54,7 +54,7 @@ const particles = new Particles();
 const renderer = createRenderer(els.canvas);
 // Bloom, colour grade, vignette and grain over the pixel art.
 // Each stage gets its own air: rising heat, cold mist, storm charge, core glow.
-const HAZE = { ember: "rgba(255,96,24,.22)", frost: "rgba(150,220,255,.18)", storm: "rgba(150,90,255,.2)", core: "rgba(60,230,200,.18)" };
+const HAZE = { ember: "rgba(255,96,24,.22)", frost: "rgba(150,220,255,.07)", storm: "rgba(150,90,255,.2)", core: "rgba(60,230,200,.18)" };
 const TINT = { ember: "rgba(255,120,40,.05)", frost: "rgba(120,190,255,.06)", storm: "rgba(120,80,255,.05)", core: "rgba(40,220,200,.05)" };
 const post = createPost(els.canvas, { bloom: 0.62, blur: 6, scale: 1, threshold: 2.1, vignette: 0.6, scanlines: true });
 let best = load("best", 0);
