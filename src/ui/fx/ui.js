@@ -2,12 +2,13 @@
 // rewriting the menus themselves: call enhance(panel) after the game fills it.
 
 const DEFAULTS = {
-  logo: "h1",                     // big title → solid wordmark with a pixel offset shadow
+  logo: "h1",                     // big title → solid wordmark with an offset shadow
   tagline: ".eyebrow",            // small kicker above the title
   primary: "button.primary",      // the main call to action
   ghost: "button:not(.primary)",  // every other plain button
-  cards: "",                      // selectable cards (border lightens on hover)
+  cards: "",                      // selectable cards that should lift and glint
   keys: ".controls",              // a table/list of <kbd> keys
+  idle: true,                     // marks the first primary button (kept for markup hooks; no animation)
 };
 
 /**
@@ -27,7 +28,10 @@ export function enhance(root, map = {}) {
   const cards = new Set(all(cfg.cards));
   for (const el of cards) el.classList.add("fx-card");
   const primaries = all(cfg.primary).filter((el) => !cards.has(el));
-  for (const el of primaries) el.classList.add("fx-btn");
+  primaries.forEach((el, i) => {
+    el.classList.add("fx-btn");
+    if (cfg.idle && i === 0) el.classList.add("fx-idle");
+  });
   for (const el of all(cfg.ghost)) {
     if (!cards.has(el) && !el.classList.contains("fx-btn")) el.classList.add("fx-btn-ghost");
   }
