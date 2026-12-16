@@ -76,6 +76,10 @@ accepts a 6-tile gap only via the dash-jump.
 - Every dangerous attack is telegraphed: a crouch before the dash, a warning line before the
   lightning, flashing icicles.
 - Flying bosses hover with their centre about 64 px above the floor, so jump-shots reach them.
+- **Look** (`src/ui/bossart.js`): each boss is outlined pixel art that stands out from its arena: an
+  iron furnace golem, a navy ice knight, a wasp queen with lightning, and the core, a watching eye
+  inside circling armour plates. Cracks and sparks show damage. The HUD bar has a damage trail, a
+  notch at half health, a hotter colour in phase two, and a chip naming the weapon he is weak to.
 
 Scripted-bot fight times (invincible bot, buster vs. weakness):
 

@@ -99,7 +99,14 @@ kbd {
 
 .fill.hp { background-color: #7ee787; }
 .fill.hp.low { background-color: var(--danger); animation: blink 0.5s steps(2) infinite; }
-.boss-fill { background-color: var(--danger); }
+.boss-track { position: relative; height: 11px; border-color: #5a2a2a; }
+.boss-track .fill { position: absolute; inset: 0 auto 0 0; }
+.boss-track::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: #050605; z-index: 2; }
+.boss-fill { background-color: var(--danger); z-index: 1; }
+.boss-trail { background-color: #ffd27a; opacity: 0.85; transition: width 0.6s 0.25s steps(8); }
+.boss-track[data-phase="2"] .boss-fill { background-color: #ff7a2a; animation: bossPulse 0.7s steps(2) infinite; }
+.boss-weak { display: inline-block; margin-left: 8px; padding: 0 6px; border-radius: 3px; font-size: 11px; color: #0b0d16; background: var(--wc, #ffd27a); }
+@keyframes bossPulse { 50% { filter: brightness(1.35); } }
 
 @keyframes blink { 50% { opacity: 0.45; } }
 
@@ -118,7 +125,7 @@ kbd {
 .weapon.active { background: var(--wc); color: #0b0d16; border-color: transparent; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35); }
 
 .boss { flex: 1; max-width: 260px; margin-left: auto; }
-.boss .track { min-width: 120px; }
+.boss .track { min-width: 90px; }
 
 .stats { display: flex; gap: 16px; margin: 0 0 0 auto; }
 .boss:not([hidden]) + .stats { margin-left: 0; }
@@ -373,6 +380,7 @@ body.touch-ui .touch {
 
 @media (prefers-reduced-motion: reduce) {
   .fill { transition: none; }
+  .boss-fill { animation: none !important; }
   .fill.hp.low { animation: none; }
 }
 

@@ -3,6 +3,7 @@
  * stays crisp. All art is procedural (rectangles and arcs) — there are no image files.
  */
 
+import { drawBossSprite } from "./bossart.js";
 import { ROWS, TILE, VIEW_H, VIEW_W } from "../core/constants.js";
 import { T_DOOR, T_HAZARD, T_ONEWAY, T_SOLID } from "../core/level.js";
 import { WEAPONS } from "../core/weapons.js";
@@ -355,69 +356,7 @@ export function createRenderer(canvas) {
 
   function drawBoss(b, time) {
     if (b.hp <= 0) return;
-    const part = sprite(b.x, b.y, b.w, b.facing);
-    const flash = b.flash > 0 && Math.floor(time * 30) % 2 === 0;
-    const c = (color) => (flash ? "#ffffff" : color);
-    switch (b.id) {
-      case "ember": {
-        const glow = Math.floor(time * 6) % 2 ? "#ffe27a" : "#ffb02e";
-        part(2, 6, 20, 16, c("#8c2d14"));
-        part(0, 8, 5, 10, c("#5a1c0c"));
-        part(19, 8, 5, 10, c("#5a1c0c"));
-        part(8, 10, 8, 7, c(glow));
-        part(5, 0, 14, 8, c("#a63a18"));
-        part(4, -3, 3, 4, c("#ff6a1a"));
-        part(17, -3, 3, 4, c("#ff6a1a"));
-        part(12, 3, 6, 2, c("#ffe27a"));
-        part(3, 22, 7, 6, c("#3d1209"));
-        part(14, 22, 7, 6, c("#3d1209"));
-        break;
-      }
-      case "frost": {
-        const crouch = b.state === "dash" && b.step === 1 ? 3 : 0;
-        part(4, 7 + crouch, 14, 12, c("#3f6fa8"));
-        part(0, 5 + crouch, 6, 7, c("#bff0ff"));
-        part(16, 5 + crouch, 6, 7, c("#bff0ff"));
-        part(6, 0 + crouch, 10, 8, c("#d8efff"));
-        part(10, 3 + crouch, 6, 2, c("#1a2a44"));
-        part(11, 3 + crouch, 4, 1, c("#5ff2ff"));
-        part(9, 9 + crouch, 4, 6, c("#9fd8ff"));
-        part(5, 19, 5, 7, c("#25466d"));
-        part(12, 19, 5, 7, c("#25466d"));
-        break;
-      }
-      case "storm": {
-        const flap = Math.floor(time * 24) % 2;
-        ctx.globalAlpha = 0.6;
-        part(4, flap ? -6 : -3, 14, 6, c("#f1dcff"));
-        ctx.globalAlpha = 1;
-        part(0, 4, 18, 12, c("#ffd23f"));
-        part(4, 4, 3, 12, c("#3a2d63"));
-        part(10, 4, 3, 12, c("#3a2d63"));
-        part(16, 2, 8, 10, c("#c48bff"));
-        part(20, 5, 3, 3, c("#ffffff"));
-        part(-4, 9, 5, 3, c("#3a2d63"));
-        break;
-      }
-      case "core": {
-        const cx = b.x + b.w / 2;
-        const cy = b.y + b.h / 2;
-        circle(cx, cy, 18, c(b.phase === 2 ? "#5a1020" : "#1f2a36"));
-        circle(cx, cy, 13, c("#2f3e4e"));
-        const eye = b.phase === 2 ? "#ff4d6d" : "#4fd1c5";
-        circle(cx + b.facing * 3, cy, 6, c(eye));
-        circle(cx + b.facing * 4, cy, 2, "#ffffff");
-        ctx.strokeStyle = c(eye);
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        const spin = time * (b.phase === 2 ? 4 : 2);
-        ctx.ellipse(cx - camX, cy, 24, 8, spin, 0, Math.PI * 2);
-        ctx.stroke();
-        break;
-      }
-      default:
-        rect(b.x, b.y, b.w, b.h, "#ff00ff");
-    }
+    drawBossSprite({ ctx, rect, circle, sprite, cam: () => camX }, b, time);
   }
 
   function drawPlayerBullet(b, time) {

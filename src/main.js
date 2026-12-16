@@ -242,7 +242,13 @@ function updateHud() {
   els.bossBar.hidden = !boss;
   if (boss) {
     els.bossName.textContent = boss.name;
-    els.bossFill.style.width = `${(boss.hp / boss.maxHp) * 100}%`;
+    const pct = `${(boss.hp / boss.maxHp) * 100}%`;
+    els.bossFill.style.width = pct;
+    $("boss-trail").style.width = pct;
+    $("boss-track").dataset.phase = String(boss.phase);
+    const weak = boss.weakness ? WEAPONS[boss.weakness] : null; // the weapon he is weak to
+    $("boss-weak").hidden = !weak;
+    if (weak) { $("boss-weak").textContent = `Yếu: ${weak.name}`; $("boss-weak").style.setProperty("--wc", weak.color); }
   }
 }
 
