@@ -1,4 +1,18 @@
-# Chiến Binh Volt — Volt Ranger
+<p align="center">
+  <img src="docs/banner.svg" alt="Chiến Binh Volt" width="100%">
+</p>
+
+<p align="center">
+  <b>A run-and-gun with boss weaknesses. Beat a boss, take its weapon, and use it against the next one.</b>
+</p>
+
+<p align="center">
+  <img alt="dependencies" src="https://img.shields.io/badge/dependencies-0-3f9a2f?style=flat-square"> <img alt="tests" src="https://img.shields.io/badge/tests-126%20passing-3f9a2f?style=flat-square"> <img alt="bosses" src="https://img.shields.io/badge/bosses-4-d83a2a?style=flat-square"> <img alt="heroes" src="https://img.shields.io/badge/heroes-2-2a9d8f?style=flat-square"> <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-ES%20modules-f6c445?style=flat-square">
+</p>
+
+<p align="center">
+  <img src="docs/screens/boss-frost.png" alt="Vệ Binh Băng, with its weakness shown on the boss bar" width="88%">
+</p>
 
 An original browser game in the classic **run-and-gun action platformer** genre. Run, jump, dash
 and climb walls through three stages, charge your arm cannon, defeat each boss and **take its
@@ -14,6 +28,22 @@ weapon**, then storm the final fortress.
 - 4 enemy types and 4 bosses with telegraphed attack patterns (the final boss has 2 phases)
 - Keyboard, touch buttons and gamepad · saved progress and best score · synthesised sfx and chiptune music
 - All art and sound are generated in code: zero dependencies, no build step, no asset files
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screens/title.png" alt="Title screen"><br><b>Title screen</b><br><sub>Choose Volt the gunner or Lam Phong the swordsman.</sub></td>
+    <td width="50%"><img src="docs/screens/boss-ember.png" alt="Hỏa Thần Lò Rèn"><br><b>Hỏa Thần Lò Rèn</b><br><sub>The forge golem. Weak to frost.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screens/boss-frost.png" alt="Vệ Binh Băng"><br><b>Vệ Binh Băng</b><br><sub>The ice guard. Weak to storm.</sub></td>
+    <td width="50%"><img src="docs/screens/boss-storm.png" alt="Ong Chúa Bão"><br><b>Ong Chúa Bão</b><br><sub>The storm wasp. Weak to ember.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screens/boss-core.png" alt="Lõi Tối Thượng"><br><b>Lõi Tối Thượng</b><br><sub>The final core. No weakness.</sub></td>
+  </tr>
+</table>
 
 ## Play
 
